@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  finance-ai-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: finance-ai-agent:latest
+    container_name: finance_ai_agent
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8000
+      - DEBUG=False
+      - TIMEZONE=Asia/Kolkata
+      - MARKET_DATA_PROVIDER=yfinance
+      - AI_PROVIDER=rule_based
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USERNAME=${SMTP_USERNAME:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - MAIL_FROM=${MAIL_FROM:-}
+      - MAIL_TO=${MAIL_TO:-}
+      - SMTP_USE_TLS=${SMTP_USE_TLS:-True}
+      - EMAIL_NOTIFICATIONS_ENABLED=${EMAIL_NOTIFICATIONS_ENABLED:-True}
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
